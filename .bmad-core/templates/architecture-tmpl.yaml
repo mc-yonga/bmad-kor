@@ -1,0 +1,652 @@
+# <!-- Powered by BMAD™ Core -->
+template:
+  id: architecture-template-v2
+  name: Architecture Document
+  version: 2.0
+  output:
+    format: markdown
+    filename: docs/architecture.md
+    title: "{{project_name}} Architecture Document"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+  - id: introduction
+    title: 개요
+    instruction: |
+      가능한 경우, 제공된 관련 문서들을 검토하여 시작하기 전에 모든 관련 맥락을 파악하세요. 최소한 docs/prd.md를 찾을 수 없다면 사용자에게 architecture의 기반이 될 문서가 무엇인지 물어보세요.
+    sections:
+      - id: intro-content
+        content: |
+          이 문서는 {{project_name}}의 전체적인 프로젝트 architecture를 개요하며, backend 시스템, 공유 서비스, 그리고 UI와 관련없는 주요 관심사를 포함합니다. 이 문서의 주요 목표는 AI 주도 개발을 위한 안내적 architectural blueprint 역할을 하여, 선택된 패턴과 기술의 일관성과 준수를 보장하는 것입니다.
+
+          **Frontend Architecture와의 관계:**
+          프로젝트가 중요한 사용자 인터페이스를 포함하는 경우, 별도의 Frontend Architecture Document가 frontend 특화 설계를 상세하게 다루며 이 문서와 함께 사용되어야 합니다. 여기에 문서화된 핵심 기술 스택 선택(Tech Stack 참조)은 모든 frontend 구성 요소를 포함하여 전체 프로젝트에 대해 결정적입니다.
+      - id: starter-template
+        title: Starter Template 또는 기존 프로젝트
+        instruction: |
+          architecture 설계를 더 진행하기 전에, 프로젝트가 starter template이나 기존 codebase를 기반으로 하는지 확인하세요:
+
+          1. PRD와 brainstorming brief를 검토하여 다음에 대한 언급이 있는지 확인:
+          - Starter template (예: Create React App, Next.js, Vue CLI, Angular CLI 등)
+          - 기초로 사용되는 기존 프로젝트나 codebase
+          - Boilerplate 프로젝트나 scaffolding 도구
+          - 복제하거나 적용할 이전 프로젝트
+
+          2. Starter template이나 기존 프로젝트가 언급된 경우:
+          - 사용자에게 다음 방법 중 하나로 액세스를 제공하도록 요청:
+            - Starter template 문서 링크
+            - 프로젝트 파일 업로드/첨부 (소규모 프로젝트의 경우)
+            - 프로젝트 repository 링크 공유 (GitHub, GitLab 등)
+          - Starter/기존 프로젝트를 분석하여 다음을 이해:
+            - 미리 구성된 기술 스택 및 버전
+            - 프로젝트 구조 및 조직 패턴
+            - 내장된 스크립트 및 도구
+            - 기존 architectural 패턴 및 규칙
+            - Starter가 부과하는 제한사항이나 제약조건
+          - 이 분석을 사용하여 architecture 결정에 정보를 제공하고 맞춤
+
+          3. Starter template이 언급되지 않았지만 greenfield 프로젝트인 경우:
+          - 기술 스택 기본 설정에 기반한 적절한 starter template 제안
+          - 이점 설명 (빠른 설정, 모범 사례, 커뮤니티 지원)
+          - 사용자가 사용 여부를 결정하도록 허용
+
+          4. 사용자가 starter template을 사용하지 않을 것을 확인한 경우:
+          - 처음부터 architecture 설계로 진행
+          - 모든 도구 및 구성에 대한 수동 설정이 필요하다고 명시
+
+          architecture 설계를 진행하기 전에 여기에 결정을 문서화하세요. 없는 경우 N/A라고 하세요
+        elicit: true
+      - id: changelog
+        title: 변경 로그
+        type: table
+        columns: [Date, Version, Description, Author]
+        instruction: 문서 버전 및 변경사항 추적
+
+  - id: high-level-architecture
+    title: High Level Architecture
+    instruction: |
+      이 섹션에는 architecture의 기초를 구성하는 여러 하위 섹션이 포함됩니다. 모든 하위 섹션을 한번에 함께 제시하세요.
+    elicit: true
+    sections:
+      - id: technical-summary
+        title: 기술 요약
+        instruction: |
+          다음에 대한 간략한 단락(3-5문장) 개요를 제공하세요:
+          - 시스템의 전반적인 architecture 스타일
+          - 주요 구성 요소와 그 관계
+          - 주요 기술 선택
+          - 사용되는 핵심 architectural 패턴
+          - PRD 목표를 다시 참조하고 이 architecture가 어떻게 지원하는지
+      - id: high-level-overview
+        title: High Level Overview
+        instruction: |
+          PRD의 Technical Assumptions 섹션을 기반으로 다음을 설명하세요:
+
+          1. 주요 architectural 스타일 (예: Monolith, Microservices, Serverless, Event-Driven)
+          2. PRD의 Repository 구조 결정 (Monorepo/Polyrepo)
+          3. PRD의 Service architecture 결정
+          4. 개념적 수준에서 주요 사용자 상호작용 플로우 또는 데이터 플로우
+          5. 주요 architectural 결정과 그 근거
+      - id: project-diagram
+        title: High Level 프로젝트 다이어그램
+        type: mermaid
+        mermaid_type: graph
+        instruction: |
+          High-level architecture를 시각화하는 Mermaid 다이어그램을 만드세요. 다음을 고려하세요:
+          - 시스템 경계
+          - 주요 구성 요소/서비스
+          - 데이터 플로우 방향
+          - 외부 통합
+          - 사용자 진입점
+
+      - id: architectural-patterns
+        title: Architectural 및 Design Pattern
+        instruction: |
+          architecture를 안내할 주요 high-level 패턴을 나열하세요. 각 패턴에 대해:
+
+          1. 여러 개가 존재하는 경우 2-3개의 실행 가능한 옵션을 제시
+          2. 명확한 근거와 함께 권장사항을 제공
+          3. 최종화하기 전에 사용자 확인을 받음
+          4. 이러한 패턴은 PRD의 기술 가정 및 프로젝트 목표와 일치해야 함
+
+          고려할 일반적인 패턴:
+          - Architectural 스타일 패턴 (Serverless, Event-Driven, Microservices, CQRS, Hexagonal)
+          - 코드 조직 패턴 (Dependency Injection, Repository, Module, Factory)
+          - 데이터 패턴 (Event Sourcing, Saga, Database per Service)
+          - 통신 패턴 (REST, GraphQL, Message Queue, Pub/Sub)
+        template: "- **{{pattern_name}}:** {{pattern_description}} - _근거:_ {{rationale}}"
+        examples:
+          - "**Serverless Architecture:** AWS Lambda를 compute에 사용 - _근거:_ 비용 최적화 및 자동 확장에 대한 PRD 요구사항과 일치"
+          - "**Repository Pattern:** 데이터 액세스 로직 추상화 - _근거:_ 테스트 및 향후 database 마이그레이션 유연성 지원"
+          - "**Event-Driven Communication:** 서비스 분리를 위한 SNS/SQS 사용 - _근거:_ 비동기 처리 및 시스템 복원력 지원"
+
+  - id: tech-stack
+    title: 기술 스택
+    instruction: |
+      이것은 결정적인 기술 선택 섹션입니다. 사용자와 협력하여 구체적인 선택을 하세요:
+
+      1. PRD 기술 가정 및 {root}/data/technical-preferences.yaml 또는 첨부된 technical-preferences의 모든 기본 설정을 검토
+      2. 각 범주에 대해 장단점과 함께 2-3개의 실행 가능한 옵션 제시
+      3. 프로젝트 요구사항을 기반으로 명확한 권장사항 제공
+      4. 각 선택에 대해 명시적인 사용자 승인을 받음
+      5. 정확한 버전 문서화 ("최신" 피함 - 특정 버전 고정)
+      6. 이 표는 단일 정보원 - 다른 모든 문서는 이러한 선택을 참조해야 함
+
+      완료할 주요 결정 - 표를 표시하기 전에 다음을 알고 있는지 확인하거나 사용자에게 문의 - 확실하지 않은 것이 있으면 근거와 함께 제안을 제공할 수 있다고 사용자에게 알리세요:
+
+      - Starter template (있는 경우)
+      - 정확한 버전을 가진 언어 및 런타임
+      - Framework 및 라이브러리/패키지
+      - Cloud provider 및 주요 서비스 선택
+      - Database 및 storage 솔루션 - 명확하지 않은 경우 프로젝트에 따라 sql 또는 nosql 또는 기타 유형을 제안하고 cloud provider에 따라 제안을 제공
+      - 개발 도구
+
+      표를 렌더링할 때 사용자에게 이 섹션 선택의 중요성을 알리고, 누락이나 목록에 있는 것에 대한 불일치를 찾고, 목록에 있는 이유가 명확하지 않은 것이 있으면 설명을 요청하며, 바로 피드백을 유도해야 합니다 - 이 설명과 옵션은 렌더링되어야 하고 사용자 입력을 허용하기 전에 바로 프롬프트해야 합니다.
+    elicit: true
+    sections:
+      - id: cloud-infrastructure
+        title: Cloud Infrastructure
+        template: |
+          - **Provider:** {{cloud_provider}}
+          - **주요 서비스:** {{core_services_list}}
+          - **배포 지역:** {{regions}}
+      - id: technology-stack-table
+        title: 기술 스택 표
+        type: table
+        columns: [Category, Technology, Version, Purpose, Rationale]
+        instruction: 모든 관련 기술로 기술 스택 표를 채우세요
+        examples:
+          - "| **Language** | TypeScript | 5.3.3 | 주요 개발 언어 | 강력한 타이핑, 우수한 도구, 팀 전문성 |"
+          - "| **Runtime** | Node.js | 20.11.0 | JavaScript 런타임 | LTS 버전, 안정적인 성능, 넓은 생태계 |"
+          - "| **Framework** | NestJS | 10.3.2 | Backend framework | 엔터프라이즈 준비, 좋은 DI, 팀 패턴과 일치 |"
+
+  - id: data-models
+    title: 데이터 모델
+    instruction: |
+      핵심 데이터 모델/엔티티를 정의하세요:
+
+      1. PRD 요구사항을 검토하고 주요 비즈니스 엔티티 식별
+      2. 각 모델에 대해 목적과 관계 설명
+      3. 주요 속성과 데이터 타입 포함
+      4. 모델 간의 관계 표시
+      5. 사용자와 설계 결정 논의
+
+      database schema로 이동하기 전에 명확한 개념 모델을 만드세요.
+    elicit: true
+    repeatable: true
+    sections:
+      - id: model
+        title: "{{model_name}}"
+        template: |
+          **목적:** {{model_purpose}}
+
+          **주요 속성:**
+          - {{attribute_1}}: {{type_1}} - {{description_1}}
+          - {{attribute_2}}: {{type_2}} - {{description_2}}
+
+          **관계:**
+          - {{relationship_1}}
+          - {{relationship_2}}
+
+  - id: components
+    title: 구성 요소
+    instruction: |
+      위의 architectural 패턴, 기술 스택, 데이터 모델을 기반으로:
+
+      1. 주요 논리적 구성 요소/서비스와 그 책임을 식별
+      2. PRD의 repository 구조 (monorepo/polyrepo) 고려
+      3. 구성 요소 간의 명확한 경계와 인터페이스 정의
+      4. 각 구성 요소에 대해 다음을 지정:
+      - 주요 책임
+      - 노출된 주요 인터페이스/API
+      - 다른 구성 요소에 대한 종속성
+      - 기술 스택 선택을 기반으로 한 기술 세부사항
+
+      5. 도움이 되는 곳에서 구성 요소 다이어그램 생성
+    elicit: true
+    sections:
+      - id: component-list
+        repeatable: true
+        title: "{{component_name}}"
+        template: |
+          **책임:** {{component_description}}
+
+          **주요 인터페이스:**
+          - {{interface_1}}
+          - {{interface_2}}
+
+          **종속성:** {{dependencies}}
+
+          **기술 스택:** {{component_tech_details}}
+      - id: component-diagrams
+        title: 구성 요소 다이어그램
+        type: mermaid
+        instruction: |
+          구성 요소 관계를 시각화하는 Mermaid 다이어그램을 생성하세요. 옵션:
+          - High-level 뷰를 위한 C4 Container 다이어그램
+          - 상세한 내부 구조를 위한 구성 요소 다이어그램
+          - 복잡한 상호작용을 위한 시퀀스 다이어그램
+          명확성을 위해 가장 적절한 것을 선택하세요
+
+  - id: external-apis
+    title: 외부 API
+    condition: 프로젝트에 외부 API 통합이 필요한 경우
+    instruction: |
+      각 외부 서비스 통합에 대해:
+
+      1. PRD 요구사항 및 구성 요소 설계를 기반으로 필요한 API 식별
+      2. 문서 URL을 알 수 없는 경우, 사용자에게 세부사항을 요청
+      3. 인증 방법 및 보안 고려사항 문서화
+      4. 사용될 특정 endpoint 나열
+      5. 요금 제한 또는 사용 제약사항 기록
+
+      외부 API가 필요하지 않은 경우 명시적으로 이를 명시하고 다음 섹션으로 건너뛰세요.
+    elicit: true
+    repeatable: true
+    sections:
+      - id: api
+        title: "{{api_name}} API"
+        template: |
+          - **목적:** {{api_purpose}}
+          - **문서:** {{api_docs_url}}
+          - **Base URL(s):** {{api_base_url}}
+          - **인증:** {{auth_method}}
+          - **요금 제한:** {{rate_limits}}
+
+          **사용되는 주요 Endpoint:**
+          - `{{method}} {{endpoint_path}}` - {{endpoint_purpose}}
+
+          **통합 참고사항:** {{integration_considerations}}
+
+  - id: core-workflows
+    title: 핵심 Workflow
+    type: mermaid
+    mermaid_type: sequence
+    instruction: |
+      시퀀스 다이어그램을 사용하여 주요 시스템 workflow를 설명하세요:
+
+      1. PRD에서 중요한 사용자 여정 식별
+      2. 외부 API를 포함한 구성 요소 상호작용 표시
+      3. 오류 처리 경로 포함
+      4. 비동기 작업 문서화
+      5. 필요에 따라 high-level 및 상세한 다이어그램 모두 생성
+
+      architecture 결정이나 복잡한 상호작용을 명확하게 하는 workflow에 집중하세요.
+    elicit: true
+
+  - id: rest-api-spec
+    title: REST API 스펙
+    condition: 프로젝트에 REST API가 포함된 경우
+    type: code
+    language: yaml
+    instruction: |
+      프로젝트에 REST API가 포함된 경우:
+
+      1. OpenAPI 3.0 사양을 생성
+      2. Epic/story의 모든 endpoint 포함
+      3. 데이터 모델을 기반으로 한 요청/응답 schema 정의
+      4. 인증 요구사항 문서화
+      5. 예시 요청/응답 포함
+
+      가독성을 위해 YAML 형식을 사용하세요. REST API가 없는 경우 이 섹션을 건너뛰세요.
+    elicit: true
+    template: |
+      openapi: 3.0.0
+      info:
+        title: {{api_title}}
+        version: {{api_version}}
+        description: {{api_description}}
+      servers:
+        - url: {{server_url}}
+          description: {{server_description}}
+
+  - id: database-schema
+    title: Database Schema
+    instruction: |
+      개념적 데이터 모델을 구체적인 database schema로 변환하세요:
+
+      1. 기술 스택에서 선택된 database 타입 사용
+      2. 적절한 표기법을 사용하여 schema 정의 생성
+      3. 인덱스, 제약조건, 관계 포함
+      4. 성능과 확장성 고려
+      5. NoSQL의 경우 문서 구조 표시
+
+      database 타입에 적합한 형식으로 schema 제시 (SQL DDL, JSON schema 등)
+    elicit: true
+
+  - id: source-tree
+    title: Source Tree
+    type: code
+    language: plaintext
+    instruction: |
+      다음을 반영하는 프로젝트 폴더 구조를 생성하세요:
+
+      1. 선택된 repository 구조 (monorepo/polyrepo)
+      2. 서비스 architecture (monolith/microservices/serverless)
+      3. 선택된 기술 스택 및 언어
+      4. 위의 구성 요소 조직
+      5. 선택된 framework에 대한 모범 사례
+      6. 관심사의 명확한 분리
+
+      프로젝트 요구사항에 따라 구조를 조정하세요. Monorepo의 경우 서비스 분리를 표시하세요. Serverless의 경우 함수 조직을 표시하세요. 언어별 규칙을 포함하세요.
+    elicit: true
+    examples:
+      - |
+        project-root/
+        ├── packages/
+        │   ├── api/                    # Backend API 서비스
+        │   ├── web/                    # Frontend 애플리케이션
+        │   ├── shared/                 # 공유 유틸리티/타입
+        │   └── infrastructure/         # IaC 정의
+        ├── scripts/                    # Monorepo 관리 스크립트
+        └── package.json                # workspace를 포함한 루트 package.json
+
+  - id: infrastructure-deployment
+    title: Infrastructure 및 배포
+    instruction: |
+      배포 architecture와 관행을 정의하세요:
+
+      1. 기술 스택에서 선택된 IaC 도구 사용
+      2. architecture에 적합한 배포 전략 선택
+      3. 환경 및 승격 플로우 정의
+      4. 롤백 절차 수립
+      5. 보안, 모니터링, 비용 최적화 고려
+
+      배포 기본 설정 및 CI/CD 도구 선택에 대한 사용자 입력을 받으세요.
+    elicit: true
+    sections:
+      - id: infrastructure-as-code
+        title: Infrastructure as Code
+        template: |
+          - **도구:** {{iac_tool}} {{version}}
+          - **위치:** `{{iac_directory}}`
+          - **접근 방식:** {{iac_approach}}
+      - id: deployment-strategy
+        title: 배포 전략
+        template: |
+          - **전략:** {{deployment_strategy}}
+          - **CI/CD 플랫폼:** {{cicd_platform}}
+          - **파이프라인 구성:** `{{pipeline_config_location}}`
+      - id: environments
+        title: 환경
+        repeatable: true
+        template: "- **{{env_name}}:** {{env_purpose}} - {{env_details}}"
+      - id: promotion-flow
+        title: 환경 승격 플로우
+        type: code
+        language: text
+        template: "{{promotion_flow_diagram}}"
+      - id: rollback-strategy
+        title: 롤백 전략
+        template: |
+          - **주요 방법:** {{rollback_method}}
+          - **트리거 조건:** {{rollback_triggers}}
+          - **복구 시간 목표:** {{rto}}
+
+  - id: error-handling-strategy
+    title: 오류 처리 전략
+    instruction: |
+      포괄적인 오류 처리 접근 방식을 정의하세요:
+
+      1. 기술 스택의 언어/framework에 적합한 패턴 선택
+      2. 로깅 표준 및 도구 정의
+      3. 오류 범주 및 처리 규칙 설정
+      4. 관찰 가능성 및 디버깅 요구사항 고려
+      5. 보안 보장 (로그에 민감한 데이터 없음)
+
+      이 섹션은 AI와 인간 개발자 모두에게 일관된 오류 처리를 안내합니다.
+    elicit: true
+    sections:
+      - id: general-approach
+        title: 일반적인 접근 방식
+        template: |
+          - **오류 모델:** {{error_model}}
+          - **예외 계층:** {{exception_structure}}
+          - **오류 전파:** {{propagation_rules}}
+      - id: logging-standards
+        title: 로깅 표준
+        template: |
+          - **라이브러리:** {{logging_library}} {{version}}
+          - **형식:** {{log_format}}
+          - **레벨:** {{log_levels_definition}}
+          - **필수 컨텍스트:**
+            - Correlation ID: {{correlation_id_format}}
+            - Service 컨텍스트: {{service_context}}
+            - 사용자 컨텍스트: {{user_context_rules}}
+      - id: error-patterns
+        title: 오류 처리 패턴
+        sections:
+          - id: external-api-errors
+            title: 외부 API 오류
+            template: |
+              - **재시도 정책:** {{retry_strategy}}
+              - **Circuit Breaker:** {{circuit_breaker_config}}
+              - **Timeout 구성:** {{timeout_settings}}
+              - **오류 변환:** {{error_mapping_rules}}
+          - id: business-logic-errors
+            title: 비즈니스 로직 오류
+            template: |
+              - **사용자 정의 예외:** {{business_exception_types}}
+              - **사용자 대상 오류:** {{user_error_format}}
+              - **오류 코드:** {{error_code_system}}
+          - id: data-consistency
+            title: 데이터 일관성
+            template: |
+              - **Transaction 전략:** {{transaction_approach}}
+              - **보상 로직:** {{compensation_patterns}}
+              - **멱등성:** {{idempotency_approach}}
+
+  - id: coding-standards
+    title: 코딩 표준
+    instruction: |
+      이 표준은 AI agent에게 필수입니다. 사용자와 협력하여 나쁜 코드를 방지하는 데 필요한 중요한 규칙만 정의하세요. 다음을 설명하세요:
+
+      1. 이 섹션은 AI 개발자 행동을 직접 제어합니다
+      2. 최소한으로 유지 - AI가 일반적인 모범 사례를 알고 있다고 가정
+      3. 프로젝트별 규칙과 주의사항에 집중
+      4. 지나치게 상세한 표준은 컨텍스트를 부풀리고 개발을 늦춤
+      5. 표준은 개발 agent 사용을 위해 별도 파일로 추출됨
+
+      각 표준에 대해 필요한지 명시적인 사용자 확인을 받으세요.
+    elicit: true
+    sections:
+      - id: core-standards
+        title: 핵심 표준
+        template: |
+          - **언어 및 런타임:** {{languages_and_versions}}
+          - **스타일 및 Linting:** {{linter_config}}
+          - **테스트 조직:** {{test_file_convention}}
+      - id: naming-conventions
+        title: 명명 규칙
+        type: table
+        columns: [Element, Convention, Example]
+        instruction: 언어 기본값에서 벗어나는 경우에만 포함
+      - id: critical-rules
+        title: 중요한 규칙
+        instruction: |
+          AI가 위반하거나 프로젝트별 요구사항인 규칙만 나열하세요. 예시:
+          - "프로덕션 코드에서 console.log 사용 금지 - logger 사용"
+          - "모든 API 응답은 ApiResponse wrapper 타입을 사용해야 함"
+          - "Database 쿼리는 repository 패턴을 사용해야 하며, 직접 ORM 사용 금지"
+
+          "SOLID 원칙 사용" 또는 "깨끗한 코드 작성"과 같은 명백한 규칙은 피하세요
+        repeatable: true
+        template: "- **{{rule_name}}:** {{rule_description}}"
+      - id: language-specifics
+        title: 언어별 가이드라인
+        condition: AI 실수를 방지하기 위한 중요한 언어별 규칙이 필요한 경우
+        instruction: AI 실수를 방지하는 데 중요한 경우에만 추가하세요. 대부분의 팀은 이 섹션이 필요하지 않습니다.
+        sections:
+          - id: language-rules
+            title: "{{language_name}} 세부사항"
+            repeatable: true
+            template: "- **{{rule_topic}}:** {{rule_detail}}"
+
+  - id: test-strategy
+    title: 테스트 전략 및 표준
+    instruction: |
+      사용자와 협력하여 포괄적인 테스트 전략을 정의하세요:
+
+      1. 기술 스택의 테스트 framework 사용
+      2. TDD vs test-after 접근 방식 결정
+      3. 테스트 조직 및 명명 정의
+      4. 커버리지 목표 설정
+      5. 통합 테스트 infrastructure 결정
+      6. 테스트 데이터 및 외부 종속성 계획
+
+      참고: 기본 정보는 개발 agent를 위한 코딩 표준에 포함됩니다. 이 상세한 섹션은 QA agent 및 팀 참조용입니다.
+    elicit: true
+    sections:
+      - id: testing-philosophy
+        title: 테스트 철학
+        template: |
+          - **접근 방식:** {{test_approach}}
+          - **커버리지 목표:** {{coverage_targets}}
+          - **테스트 피라미드:** {{test_distribution}}
+      - id: test-types
+        title: 테스트 유형 및 조직
+        sections:
+          - id: unit-tests
+            title: 단위 테스트
+            template: |
+              - **Framework:** {{unit_test_framework}} {{version}}
+              - **파일 규칙:** {{unit_test_naming}}
+              - **위치:** {{unit_test_location}}
+              - **Mock 라이브러리:** {{mocking_library}}
+              - **커버리지 요구사항:** {{unit_coverage}}
+
+              **AI Agent 요구사항:**
+              - 모든 공개 메소드에 대한 테스트 생성
+              - 엣지 케이스와 오류 조건 커버
+              - AAA 패턴 따름 (Arrange, Act, Assert)
+              - 모든 외부 종속성 Mock
+          - id: integration-tests
+            title: 통합 테스트
+            template: |
+              - **범위:** {{integration_scope}}
+              - **위치:** {{integration_test_location}}
+              - **테스트 Infrastructure:**
+                - **{{dependency_name}}:** {{test_approach}} ({{test_tool}})
+            examples:
+              - "**Database:** 단위 테스트용 In-memory H2, 통합용 Testcontainers PostgreSQL"
+              - "**Message Queue:** 테스트용 임베디드 Kafka"
+              - "**외부 API:** 스텁을 위한 WireMock"
+          - id: e2e-tests
+            title: End-to-End 테스트
+            template: |
+              - **Framework:** {{e2e_framework}} {{version}}
+              - **범위:** {{e2e_scope}}
+              - **환경:** {{e2e_environment}}
+              - **테스트 데이터:** {{e2e_data_strategy}}
+      - id: test-data-management
+        title: 테스트 데이터 관리
+        template: |
+          - **전략:** {{test_data_approach}}
+          - **Fixture:** {{fixture_location}}
+          - **Factory:** {{factory_pattern}}
+          - **정리:** {{cleanup_strategy}}
+      - id: continuous-testing
+        title: 지속적인 테스트
+        template: |
+          - **CI 통합:** {{ci_test_stages}}
+          - **성능 테스트:** {{perf_test_approach}}
+          - **보안 테스트:** {{security_test_approach}}
+
+  - id: security
+    title: 보안
+    instruction: |
+      AI 및 인간 개발자를 위한 필수 보안 요구사항을 정의하세요:
+
+      1. 구현별 규칙에 집중
+      2. 기술 스택의 보안 도구 참조
+      3. 일반적인 시나리오에 대한 명확한 패턴 정의
+      4. 이러한 규칙은 코드 생성에 직접적으로 영향
+      5. 중복 없이 완전성을 보장하기 위해 사용자와 협력
+
+    elicit: true
+    sections:
+      - id: input-validation
+        title: 입력 검증
+        template: |
+          - **검증 라이브러리:** {{validation_library}}
+          - **검증 위치:** {{where_to_validate}}
+          - **필수 규칙:**
+            - 모든 외부 입력은 반드시 검증되어야 함
+            - 처리 전 API 경계에서 검증
+            - 블랙리스트보다 화이트리스트 방식 선호
+      - id: auth-authorization
+        title: 인증 및 권한 부여
+        template: |
+          - **인증 방법:** {{auth_implementation}}
+          - **세션 관리:** {{session_approach}}
+          - **필수 패턴:**
+            - {{auth_pattern_1}}
+            - {{auth_pattern_2}}
+      - id: secrets-management
+        title: 비밀 관리
+        template: |
+          - **개발 환경:** {{dev_secrets_approach}}
+          - **프로덕션:** {{prod_secrets_service}}
+          - **코드 요구사항:**
+            - 비밀을 하드코딩하지 않음
+            - 구성 서비스를 통해서만 액세스
+            - 로그나 오류 메시지에 비밀 포함 금지
+      - id: api-security
+        title: API 보안
+        template: |
+          - **요금 제한:** {{rate_limit_implementation}}
+          - **CORS 정책:** {{cors_configuration}}
+          - **보안 헤더:** {{required_headers}}
+          - **HTTPS 강제:** {{https_approach}}
+      - id: data-protection
+        title: 데이터 보호
+        template: |
+          - **저장 데이터 암호화:** {{encryption_at_rest}}
+          - **전송 데이터 암호화:** {{encryption_in_transit}}
+          - **PII 처리:** {{pii_rules}}
+          - **로깅 제한:** {{what_not_to_log}}
+      - id: dependency-security
+        title: 종속성 보안
+        template: |
+          - **스캔 도구:** {{dependency_scanner}}
+          - **업데이트 정책:** {{update_frequency}}
+          - **승인 프로세스:** {{new_dep_process}}
+      - id: security-testing
+        title: 보안 테스트
+        template: |
+          - **SAST 도구:** {{static_analysis}}
+          - **DAST 도구:** {{dynamic_analysis}}
+          - **침투 테스트:** {{pentest_schedule}}
+
+  - id: checklist-results
+    title: 체크리스트 결과 보고서
+    instruction: 체크리스트를 실행하기 전에 전체 architecture 문서를 출력할 것을 제안하세요. 사용자가 확인하면 architect-checklist를 실행하고 여기에 결과를 채우세요.
+
+  - id: next-steps
+    title: 다음 단계
+    instruction: |
+      architecture 완료 후:
+
+      1. 프로젝트에 UI 구성 요소가 있는 경우:
+      - "Frontend Architecture Mode" 사용
+      - 이 문서를 입력으로 제공
+
+      2. 모든 프로젝트에 대해:
+      - Product Owner와 검토
+      - 개발 agent와 story 구현 시작
+      - DevOps agent와 infrastructure 설정
+
+      3. 필요한 경우 다음 agent를 위한 특정 프롬프트 포함
+    sections:
+      - id: architect-prompt
+        title: Architect Prompt
+        condition: 프로젝트에 UI 구성 요소가 있는 경우
+        instruction: |
+          Frontend Architecture 생성을 위해 Architect에게 전달할 간단한 프롬프트를 만드세요. 포함 사항:
+          - 이 architecture 문서에 대한 참조
+          - PRD의 주요 UI 요구사항
+          - 여기서 결정된 frontend 관련 결정사항
+          - 상세한 frontend architecture 요청

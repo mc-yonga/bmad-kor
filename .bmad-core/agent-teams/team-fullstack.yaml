@@ -1,0 +1,19 @@
+# <!-- Powered by BMAD™ Core -->
+bundle:
+  name: Team Fullstack
+  icon: 🚀
+  description: 풀스택, 프론트엔드 전용, 또는 서비스 개발이 가능한 팀입니다.
+agents:
+  - bmad-orchestrator
+  - analyst
+  - pm
+  - ux-expert
+  - architect
+  - po
+workflows:
+  - brownfield-fullstack.yaml
+  - brownfield-service.yaml
+  - brownfield-ui.yaml
+  - greenfield-fullstack.yaml
+  - greenfield-service.yaml
+  - greenfield-ui.yaml

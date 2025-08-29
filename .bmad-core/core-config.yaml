@@ -1,0 +1,42 @@
+# BMad 핵심 설정 파일 (Korean Translation)
+# Core configuration file for BMad framework
+
+# Markdown exploder 기능 활성화
+markdownExploder: true
+
+# QA (품질 보증) 설정
+qa:
+  qaLocation: docs/qa
+
+# PRD (제품 요구사항 문서) 설정
+prd:
+  prdFile: docs/prd.md
+  prdVersion: v4
+  prdSharded: true
+  prdShardedLocation: docs/prd
+  epicFilePattern: epic-{n}*.md
+
+# 아키텍처 문서 설정
+architecture:
+  architectureFile: docs/architecture.md
+  architectureVersion: v4
+  architectureSharded: true
+  architectureShardedLocation: docs/architecture
+
+# 사용자 정의 기술 문서 (현재 비활성화)
+customTechnicalDocuments: null
+
+# 개발 환경에서 항상 로드할 파일들
+devLoadAlwaysFiles:
+  - docs/architecture/coding-standards.md
+  - docs/architecture/tech-stack.md
+  - docs/architecture/source-tree.md
+
+# 개발 디버그 로그 파일 위치
+devDebugLog: .ai/debug-log.md
+
+# 개발 스토리 파일 위치
+devStoryLocation: docs/stories
+
+# Slash 명령어 접두사
+slashPrefix: BMad

@@ -1,0 +1,11 @@
+# <!-- Powered by BMAD™ Core -->
+bundle:
+  name: 팀 IDE 최소
+  icon: ⚡
+  description: IDE PO SM 개발 QA 사이클을 위한 최소한의 구성만 포함합니다.
+agents:
+  - po
+  - sm
+  - dev
+  - qa
+workflows: null
